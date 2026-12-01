@@ -68,7 +68,7 @@ export const SITE_CONFIG: SiteConfig = {
   },
 
   socials: {
-    facebook: "https://www.facebook.com/people/Ken-livecoke/61551896525342/",
+    facebook: "https://www.facebook.com/people/Ken-livecoke/61551896525342/?mibextid=ZbWKwL",
     twitter: "https://twitter.com/kenlive254",
     youtube: "https://www.youtube.com/@KENWAKURAYA",
     tiktok: "https://www.tiktok.com/@kenlive254", // Placeholder

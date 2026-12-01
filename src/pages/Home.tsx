@@ -5,6 +5,7 @@ import NowNextCard from '../components/NowNextCard';
 import BreakingTicker from '../components/BreakingTicker';
 import ScheduleStrip from '../components/ScheduleStrip';
 import NewsSection from '../components/NewsSection';
+import AdvertBanner from '../components/AdvertBanner';
 import RadioStrip from '../components/RadioStrip';
 import WatchAnywhere from '../components/WatchAnywhere';
 import SponsorsRow from '../components/SponsorsRow';
@@ -52,6 +53,9 @@ export const Home: React.FC = () => {
 
         {/* News — dynamic from Firestore */}
         <NewsSection />
+
+        {/* Adverts — dynamic from Firestore */}
+        <AdvertBanner />
 
         {/* Radio */}
         <RadioStrip />

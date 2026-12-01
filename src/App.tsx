@@ -19,6 +19,8 @@ import Advertise from './pages/Advertise';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
+import AdminLogin from './pages/admin/AdminLogin';
+import AdminDashboard from './pages/admin/AdminDashboard';
 
 // Helper component to scroll to top on page navigation
 const ScrollToTop: React.FC = () => {
@@ -33,6 +35,9 @@ const ScrollToTop: React.FC = () => {
 
 export const AppContent: React.FC = () => {
   const [searchOpen, setSearchOpen] = useState(false);
+  const location = useLocation();
+
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   // Global keyboard shortcut to open search (Ctrl+K or Cmd+K)
   useEffect(() => {
@@ -50,8 +55,8 @@ export const AppContent: React.FC = () => {
     <div className="flex flex-col min-h-screen">
       <ScrollToTop />
       
-      {/* Sticky Broadcast Header */}
-      <Header onOpenSearch={() => setSearchOpen(true)} />
+      {/* Sticky Broadcast Header — hidden on admin pages */}
+      {!isAdminRoute && <Header onOpenSearch={() => setSearchOpen(true)} />}
 
       {/* Main Page Route View */}
       <div className="flex-1">
@@ -67,18 +72,22 @@ export const AppContent: React.FC = () => {
           <Route path="/advertise" element={<Advertise />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/admin" element={<AdminLogin />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
 
-      {/* Comprehensive Footer */}
-      <Footer />
+      {/* Comprehensive Footer — hidden on admin pages */}
+      {!isAdminRoute && <Footer />}
 
-      {/* Mobile Fixed Bottom Navigation Bar (Live, Schedule, News, Radio) */}
-      <BottomNav />
+      {/* Mobile Fixed Bottom Navigation Bar — hidden on admin pages */}
+      {!isAdminRoute && <BottomNav />}
 
       {/* Global Search Modal */}
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      {!isAdminRoute && (
+        <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      )}
     </div>
   );
 };

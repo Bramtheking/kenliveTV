@@ -22,7 +22,7 @@ export const Footer: React.FC = () => {
             <Link to="/" className="flex items-center gap-3 w-fit group">
               <div className="bg-white rounded-xl p-1.5 shadow-md border border-gray-200 group-hover:scale-105 transition-transform">
                 <img 
-                  src="/kenlive-logo.jpg" 
+                  src="/kenlive_logo.png" 
                   alt="KenLive TV Logo" 
                   className="h-10 w-auto object-contain"
                 />
@@ -81,11 +81,11 @@ export const Footer: React.FC = () => {
                 </a>
 
                 <a
-                  href={SITE_CONFIG.socials.whatsappChannel}
+                  href="https://wa.me/254703103677"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2 rounded-lg bg-[#191922] light:bg-white text-gray-300 light:text-gray-800 hover:text-white hover:bg-emerald-600 transition-colors"
-                  title="WhatsApp Channel"
+                  title="WhatsApp Direct"
                   aria-label="WhatsApp"
                 >
                   <MessageCircle className="w-4 h-4" />

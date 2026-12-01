@@ -82,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenSearch }) => {
             {/* Logo on a clean badge so the black 'K' and 'EN' pop on dark backgrounds */}
             <div className="bg-white rounded-xl p-1.5 sm:p-2 shadow-md border border-gray-200/80 group-hover:scale-105 transition-transform duration-200">
               <img 
-                src="/kenlive-logo.jpg" 
+                src="/kenlive_logo.png" 
                 alt="KenLive TV Logo" 
                 className="h-10 sm:h-12 w-auto object-contain"
                 onError={(e) => {

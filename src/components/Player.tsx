@@ -340,7 +340,7 @@ export const Player: React.FC<PlayerProps> = ({ onRegisterIntersection, isTheatr
           {/* Centre */}
           <div className="flex flex-col items-center text-center my-auto z-10 max-w-lg px-2">
             <div className="bg-white p-3 sm:p-4 rounded-2xl shadow-2xl border-2 border-white/20 mb-4">
-              <img src="/kenlive-logo.jpg" alt="KenLive TV" className="h-14 sm:h-20 w-auto object-contain" />
+              <img src="/kenlive_logo.png" alt="KenLive TV" className="h-14 sm:h-20 w-auto object-contain" />
             </div>
             <h2 className="font-heading text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-white mb-1">
               WE'RE BACK <span className="text-[#C30D12]">SOON</span>
@@ -438,7 +438,7 @@ export const Player: React.FC<PlayerProps> = ({ onRegisterIntersection, isTheatr
           }`}>
             <div className="flex items-center gap-2">
               <div className="bg-white/95 px-2 py-1 rounded-md shadow flex items-center gap-1.5">
-                <img src="/kenlive-logo.jpg" alt="KenLive TV" className="h-5 w-auto object-contain" />
+                <img src="/kenlive_logo.png" alt="KenLive TV" className="h-5 w-auto object-contain" />
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C30D12] text-white font-heading font-extrabold text-xs tracking-wider uppercase shadow-md">
                 <span className="h-2 w-2 rounded-full bg-white animate-pulse" />

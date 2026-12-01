@@ -174,7 +174,7 @@ export const WatchAnywhere: React.FC = () => {
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute top-2 left-2 flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded shadow">
-                  <img src="/kenlive-logo.jpg" alt="Logo" className="h-3.5 w-auto" />
+                  <img src="/kenlive_logo.png" alt="Logo" className="h-3.5 w-auto" />
                 </div>
                 <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#C30D12] text-white text-[9px] font-bold">
                   ● LIVE HD
