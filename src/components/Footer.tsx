@@ -268,6 +268,8 @@ export const Footer: React.FC = () => {
             <span>•</span>
             <Link to="/contact" className="hover:text-gray-300">Contact</Link>
             <span>•</span>
+            <Link to="/admin" className="hover:text-[#C30D12] font-semibold">Admin</Link>
+            <span>•</span>
             <span className="text-gray-400">Nairobi, Kenya</span>
           </div>
         </div>

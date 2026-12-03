@@ -380,6 +380,10 @@ const AdvertsTab: React.FC = () => {
 
 // ── Kikuyu Tab ───────────────────────────────────────────────────────────────
 
+const ARTICLE_CATEGORIES = [
+  'POLITICS', 'BUSINESS', 'HEALTH', 'SPORTS', 'GENERALNEWS', 'CULTURE',
+];
+
 interface KikuyuDoc {
   id: string;
   title: string;
@@ -555,11 +559,8 @@ const KikuyuTab: React.FC = () => {
   );
 };
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 // ── Manage Articles Tab (Kiswahili only) ─────────────────────────────────────
 
-const ManageArticlesTab: React.FC = () => {
 const ManageArticlesTab: React.FC = () => {
   const [articles, setArticles] = useState<ArticleDoc[]>([]);
   const [loading, setLoading] = useState(true);
