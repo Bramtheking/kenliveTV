@@ -11,6 +11,9 @@ import {
   Newspaper,
   Upload,
   BookOpen,
+  Home,
+  List,
+  FilePlus,
 } from 'lucide-react';
 import {
   collection,
@@ -41,7 +44,7 @@ interface ArticleDoc {
   category: string;
 }
 
-type DashTab = 'adverts' | 'articles' | 'kikuyu';
+type DashTab = 'adverts' | 'kikuyu' | 'manage-kikuyu' | 'manage-articles';
 
 // ── Cloudinary Upload ─────────────────────────────────────────────────────────
 
@@ -98,6 +101,13 @@ export const AdminDashboard: React.FC = () => {
       {/* Header */}
       <header className="border-b border-[#242430] bg-[#0E0E12] px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
+          <a
+            href="/"
+            className="p-2 rounded-xl bg-[#1C1C26] hover:bg-[#C30D12] text-gray-300 hover:text-white transition-all border border-[#313142] hover:border-[#C30D12]"
+            title="Back to Home"
+          >
+            <Home className="w-5 h-5" />
+          </a>
           <div className="bg-white rounded-xl p-1.5 border border-gray-200">
             <img
               src="/kenlive_logo.png"
@@ -123,18 +133,19 @@ export const AdminDashboard: React.FC = () => {
       </header>
 
       {/* Tab Bar */}
-      <div className="border-b border-[#242430] bg-[#0E0E12] px-4 sm:px-6 lg:px-8 flex gap-1">
+      <div className="border-b border-[#242430] bg-[#0E0E12] px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto">
         {(
           [
-            { id: 'adverts',  label: 'Adverts',  Icon: Megaphone },
-            { id: 'articles', label: 'Articles', Icon: Newspaper },
-            { id: 'kikuyu',   label: 'Gĩkũyũ',  Icon: BookOpen  },
+            { id: 'adverts',         label: 'Adverts',          Icon: Megaphone },
+            { id: 'manage-articles', label: 'All Articles',     Icon: Newspaper },
+            { id: 'kikuyu',          label: 'New Gĩkũyũ',      Icon: FilePlus  },
+            { id: 'manage-kikuyu',   label: 'Gĩkũyũ Articles', Icon: List      },
           ] as { id: DashTab; label: string; Icon: React.FC<{ className?: string }> }[]
         ).map(({ id, label, Icon }) => (
           <button
             key={id}
             onClick={() => setActiveTab(id)}
-            className={`flex items-center gap-2 px-5 py-3.5 text-sm font-heading font-bold uppercase tracking-wider border-b-2 transition-colors ${
+            className={`shrink-0 flex items-center gap-2 px-4 py-3.5 text-sm font-heading font-bold uppercase tracking-wider border-b-2 transition-colors ${
               activeTab === id
                 ? 'border-[#C30D12] text-white'
                 : 'border-transparent text-gray-400 hover:text-white'
@@ -148,9 +159,10 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Content */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'adverts' && <AdvertsTab />}
-        {activeTab === 'articles' && <ArticlesTab />}
-        {activeTab === 'kikuyu' && <KikuyuTab />}
+        {activeTab === 'adverts'         && <AdvertsTab />}
+        {activeTab === 'manage-articles' && <ManageArticlesTab />}
+        {activeTab === 'kikuyu'          && <KikuyuTab />}
+        {activeTab === 'manage-kikuyu'   && <ManageKikuyuTab />}
       </div>
     </div>
   );
@@ -366,244 +378,6 @@ const AdvertsTab: React.FC = () => {
 
 // ── Articles Tab ──────────────────────────────────────────────────────────────
 
-const ARTICLE_CATEGORIES = [
-  'POLITICS', 'BUSINESS', 'HEALTH', 'SPORTS', 'GENERALNEWS', 'CULTURE',
-];
-
-const ArticlesTab: React.FC = () => {
-  const [articles, setArticles] = useState<ArticleDoc[]>([]);
-  const [listLoading, setListLoading] = useState(true);
-
-  // Form state
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('POLITICS');
-  const [author, setAuthor] = useState('');
-  const [excerpt, setExcerpt] = useState('');
-  const [content, setContent] = useState('');
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [featured, setFeatured] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitMsg, setSubmitMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  const loadArticles = async () => {
-    setListLoading(true);
-    const db = getDb();
-    if (!db) { setListLoading(false); return; }
-    const snap = await getDocs(query(collection(db, 'articles'), orderBy('createdAt', 'desc')));
-    const list: ArticleDoc[] = [];
-    snap.forEach((d) => {
-      list.push({ id: d.id, title: d.data().title || '', category: d.data().category || '' });
-    });
-    setArticles(list);
-    setListLoading(false);
-  };
-
-  useEffect(() => { loadArticles(); }, []);
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this article?')) return;
-    const db = getDb();
-    if (!db) return;
-    await deleteDoc(doc(db, 'articles', id));
-    setArticles((prev) => prev.filter((a) => a.id !== id));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setSubmitMsg(null);
-    try {
-      let imageUrl = '';
-      if (imageFile) {
-        imageUrl = await uploadToCloudinary(imageFile);
-      }
-      const db = getDb();
-      if (!db) throw new Error('Firestore not available');
-      await addDoc(collection(db, 'articles'), {
-        title,
-        category,
-        author,
-        excerpt,
-        content,
-        imageUrl,
-        featured,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      setSubmitMsg({ type: 'success', text: 'Article published successfully!' });
-      setTitle(''); setCategory('POLITICS'); setAuthor(''); setExcerpt('');
-      setContent(''); setImageFile(null); setFeatured(false);
-      loadArticles();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setSubmitMsg({ type: 'error', text: `Failed: ${msg}` });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="space-y-8">
-      {/* Existing Articles */}
-      <section>
-        <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight mb-4 flex items-center gap-2">
-          <Newspaper className="w-5 h-5 text-[#C30D12]" />
-          Current Articles
-        </h2>
-        {listLoading ? (
-          <div className="flex items-center gap-2 text-gray-400 text-sm">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading…
-          </div>
-        ) : articles.length === 0 ? (
-          <p className="text-gray-500 text-sm">No articles yet.</p>
-        ) : (
-          <div className="space-y-2">
-            {articles.map((a) => (
-              <div
-                key={a.id}
-                className="flex items-center justify-between p-3.5 rounded-xl bg-[#14141A] border border-[#242430]"
-              >
-                <div>
-                  <span className="text-sm font-medium text-gray-200">{a.title || '(untitled)'}</span>
-                  <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#1C1C26] text-gray-400 border border-[#313142]">
-                    {a.category}
-                  </span>
-                </div>
-                <button
-                  onClick={() => handleDelete(a.id)}
-                  className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-950/40 transition-colors"
-                  aria-label="Delete article"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Add New Article Form */}
-      <section>
-        <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight mb-4 flex items-center gap-2">
-          <Plus className="w-5 h-5 text-[#C30D12]" />
-          Add New Article
-        </h2>
-
-        {submitMsg && (
-          <div
-            className={`flex items-center gap-2 p-3 mb-5 rounded-xl text-xs border ${
-              submitMsg.type === 'success'
-                ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
-                : 'bg-red-950/60 border-red-500/40 text-red-300'
-            }`}
-          >
-            {submitMsg.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" />
-            )}
-            <span>{submitMsg.text}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="bg-[#14141A] border border-[#242430] rounded-2xl p-6 space-y-4">
-          <FormField label="Title">
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={inputCls}
-              placeholder="Article headline"
-            />
-          </FormField>
-
-          <FormField label="Category">
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className={inputCls}
-            >
-              {ARTICLE_CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-          </FormField>
-
-          <FormField label="Author">
-            <input
-              type="text"
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-              className={inputCls}
-              placeholder="Reporter name"
-            />
-          </FormField>
-
-          <FormField label="Excerpt">
-            <textarea
-              value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
-              rows={2}
-              className={inputCls}
-              placeholder="Short summary (1–2 sentences)"
-            />
-          </FormField>
-
-          <FormField label="Content (HTML)">
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={8}
-              className={`${inputCls} font-mono text-xs`}
-              placeholder="<p>Article body…</p>"
-            />
-          </FormField>
-
-          <FormField label="Featured Image">
-            <label className="flex items-center gap-2 cursor-pointer w-fit">
-              <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1C1C26] border border-[#313142] text-gray-300 text-xs font-semibold hover:border-[#C30D12] transition-colors">
-                <Upload className="w-4 h-4" />
-                {imageFile ? imageFile.name : 'Choose image file'}
-              </div>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-              />
-            </label>
-          </FormField>
-
-          <FormField label="">
-            <label className="flex items-center gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={featured}
-                onChange={(e) => setFeatured(e.target.checked)}
-                className="w-4 h-4 accent-[#C30D12] rounded"
-              />
-              <span className="text-sm text-gray-300">Featured article</span>
-            </label>
-          </FormField>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-3 rounded-xl bg-[#C30D12] hover:bg-[#A0090E] active:scale-95 text-white font-heading font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-all disabled:opacity-60"
-          >
-            {submitting ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Publishing…</>
-            ) : (
-              <><Plus className="w-4 h-4" /> Publish Article</>
-            )}
-          </button>
-        </form>
-      </section>
-    </div>
-  );
-};
-
 // ── Kikuyu Tab ───────────────────────────────────────────────────────────────
 
 interface KikuyuDoc {
@@ -613,10 +387,7 @@ interface KikuyuDoc {
 }
 
 const KikuyuTab: React.FC = () => {
-  const [articles, setArticles] = useState<KikuyuDoc[]>([]);
-  const [listLoading, setListLoading] = useState(true);
-
-  // Form state
+  // Form state only - NO list
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('POLITICS');
   const [author, setAuthor] = useState('');
@@ -626,36 +397,6 @@ const KikuyuTab: React.FC = () => {
   const [featured, setFeatured] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitMsg, setSubmitMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  const loadArticles = async () => {
-    setListLoading(true);
-    const db = getDb();
-    if (!db) { setListLoading(false); return; }
-    // Query only Kikuyu articles
-    const snap = await getDocs(
-      query(
-        collection(db, 'articles'),
-        where('language', '==', 'kikuyu'),
-        orderBy('createdAt', 'desc')
-      )
-    );
-    const list: KikuyuDoc[] = [];
-    snap.forEach((d) => {
-      list.push({ id: d.id, title: d.data().title || '', category: d.data().category || '' });
-    });
-    setArticles(list);
-    setListLoading(false);
-  };
-
-  useEffect(() => { loadArticles(); }, []);
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('Delete this Gĩkũyũ article?')) return;
-    const db = getDb();
-    if (!db) return;
-    await deleteDoc(doc(db, 'articles', id));
-    setArticles((prev) => prev.filter((a) => a.id !== id));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -683,7 +424,6 @@ const KikuyuTab: React.FC = () => {
       setSubmitMsg({ type: 'success', text: 'Gĩkũyũ article published successfully!' });
       setTitle(''); setCategory('POLITICS'); setAuthor(''); setExcerpt('');
       setContent(''); setImageFile(null); setFeatured(false);
-      loadArticles();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setSubmitMsg({ type: 'error', text: `Failed: ${msg}` });
@@ -694,49 +434,10 @@ const KikuyuTab: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      {/* Existing Kikuyu Articles */}
-      <section>
-        <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight mb-4 flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-[#C30D12]" />
-          Gĩkũyũ Articles
-        </h2>
-        {listLoading ? (
-          <div className="flex items-center gap-2 text-gray-400 text-sm">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading…
-          </div>
-        ) : articles.length === 0 ? (
-          <p className="text-gray-500 text-sm">No Gĩkũyũ articles yet.</p>
-        ) : (
-          <div className="space-y-2">
-            {articles.map((a) => (
-              <div
-                key={a.id}
-                className="flex items-center justify-between p-3.5 rounded-xl bg-[#14141A] border border-[#242430]"
-              >
-                <div>
-                  <span className="text-sm font-medium text-gray-200">{a.title || '(untitled)'}</span>
-                  <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#1C1C26] text-gray-400 border border-[#313142]">
-                    {a.category}
-                  </span>
-                </div>
-                <button
-                  onClick={() => handleDelete(a.id)}
-                  className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-950/40 transition-colors"
-                  aria-label="Delete article"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Add New Kikuyu Article Form */}
       <section>
         <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight mb-4 flex items-center gap-2">
           <Plus className="w-5 h-5 text-[#C30D12]" />
-          Add New Gĩkũyũ Article
+          Publish New Gĩkũyũ Article
         </h2>
 
         {submitMsg && (
@@ -850,6 +551,152 @@ const KikuyuTab: React.FC = () => {
           </button>
         </form>
       </section>
+    </div>
+  );
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+// ── Manage Articles Tab (Kiswahili only) ─────────────────────────────────────
+
+const ManageArticlesTab: React.FC = () => {
+const ManageArticlesTab: React.FC = () => {
+  const [articles, setArticles] = useState<ArticleDoc[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadArticles = async () => {
+    setLoading(true);
+    const db = getDb();
+    if (!db) { setLoading(false); return; }
+    const snap = await getDocs(
+      query(
+        collection(db, 'articles'),
+        where('language', '==', 'kiswahili'),
+        orderBy('createdAt', 'desc')
+      )
+    );
+    const list: ArticleDoc[] = [];
+    snap.forEach((d) => {
+      list.push({ id: d.id, title: d.data().title || '', category: d.data().category || '' });
+    });
+    setArticles(list);
+    setLoading(false);
+  };
+
+  useEffect(() => { loadArticles(); }, []);
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight flex items-center gap-2">
+          <Newspaper className="w-5 h-5 text-[#C30D12]" />
+          Kiswahili Articles
+        </h2>
+        <span className="px-3 py-1 rounded-full bg-[#0B5CAB]/20 border border-[#0B5CAB]/40 text-[#0B5CAB] text-xs font-bold uppercase tracking-wider">
+          Read Only — from Radio Site
+        </span>
+      </div>
+      <p className="text-xs text-gray-500 mb-5">
+        These articles are published from the radio website. You can view them here but cannot edit or delete them.
+      </p>
+      {loading ? (
+        <div className="flex items-center gap-2 text-gray-400 text-sm">
+          <Loader2 className="w-4 h-4 animate-spin" /> Loading…
+        </div>
+      ) : articles.length === 0 ? (
+        <p className="text-gray-500 text-sm">No Kiswahili articles yet.</p>
+      ) : (
+        <div className="space-y-2">
+          {articles.map((a) => (
+            <div
+              key={a.id}
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#14141A] border border-[#242430]"
+            >
+              <div>
+                <span className="text-sm font-medium text-gray-200">{a.title || '(untitled)'}</span>
+                <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#1C1C26] text-gray-400 border border-[#313142]">
+                  {a.category}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ── Manage Kikuyu Tab ────────────────────────────────────────────────────────
+
+const ManageKikuyuTab: React.FC = () => {
+  const [articles, setArticles] = useState<KikuyuDoc[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadArticles = async () => {
+    setLoading(true);
+    const db = getDb();
+    if (!db) { setLoading(false); return; }
+    const snap = await getDocs(
+      query(
+        collection(db, 'articles'),
+        where('language', '==', 'kikuyu'),
+        orderBy('createdAt', 'desc')
+      )
+    );
+    const list: KikuyuDoc[] = [];
+    snap.forEach((d) => {
+      list.push({ id: d.id, title: d.data().title || '', category: d.data().category || '' });
+    });
+    setArticles(list);
+    setLoading(false);
+  };
+
+  useEffect(() => { loadArticles(); }, []);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this Gĩkũyũ article?')) return;
+    const db = getDb();
+    if (!db) return;
+    await deleteDoc(doc(db, 'articles', id));
+    setArticles((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  return (
+    <div>
+      <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight mb-4 flex items-center gap-2">
+        <BookOpen className="w-5 h-5 text-[#C30D12]" />
+        All Gĩkũyũ Articles
+      </h2>
+      {loading ? (
+        <div className="flex items-center gap-2 text-gray-400 text-sm">
+          <Loader2 className="w-4 h-4 animate-spin" /> Loading…
+        </div>
+      ) : articles.length === 0 ? (
+        <p className="text-gray-500 text-sm">No Gĩkũyũ articles yet.</p>
+      ) : (
+        <div className="space-y-2">
+          {articles.map((a) => (
+            <div
+              key={a.id}
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#14141A] border border-[#242430]"
+            >
+              <div>
+                <span className="text-sm font-medium text-gray-200">{a.title || '(untitled)'}</span>
+                <span className="ml-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#1C1C26] text-gray-400 border border-[#313142]">
+                  {a.category}
+                </span>
+              </div>
+              <button
+                onClick={() => handleDelete(a.id)}
+                className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-950/40 transition-colors"
+                aria-label="Delete article"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

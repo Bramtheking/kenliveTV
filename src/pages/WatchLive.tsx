@@ -13,6 +13,7 @@ import LiveChat from '../components/LiveChat';
 import NowNextCard from '../components/NowNextCard';
 import ReplaysSection from '../components/ReplaysSection';
 import RadioStrip from '../components/RadioStrip';
+import AdvertBanner from '../components/AdvertBanner';
 
 export const WatchLive: React.FC = () => {
   const [showEmbedModal, setShowEmbedModal] = useState(false);
@@ -146,8 +147,9 @@ export const WatchLive: React.FC = () => {
           </div>
 
           {/* Live Chat Panel (4 columns) */}
-          <div className="lg:col-span-4 mt-2 lg:mt-0">
+          <div className="lg:col-span-4 mt-2 lg:mt-0 space-y-4">
             <LiveChat />
+            <AdvertBanner />
           </div>
         </div>
 

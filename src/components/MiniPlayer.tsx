@@ -56,11 +56,15 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ isVisible, onScrollToMai
         onClick={onScrollToMainPlayer}
         className="cursor-pointer relative aspect-video bg-black flex items-center justify-center group overflow-hidden"
       >
-        <img 
-          src="https://images.unsplash.com/photo-1495020689067-958852a7765e?auto=format&fit=crop&w=600&q=80" 
-          alt={currentShow.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-80"
-        />
+        {/* Real video preview would go here - for now show branded thumbnail */}
+        <div className="w-full h-full bg-gradient-to-br from-[#C30D12] to-[#0B2545] flex items-center justify-center">
+          <div className="text-center space-y-2 opacity-80 group-hover:opacity-100 transition-opacity">
+            <Tv className="w-12 h-12 text-white mx-auto" />
+            <div className="text-white font-heading font-bold text-sm uppercase tracking-wider">
+              KenLive TV
+            </div>
+          </div>
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-2.5">
           <div className="flex items-center justify-between">
             <div>

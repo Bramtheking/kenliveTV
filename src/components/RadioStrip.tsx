@@ -38,8 +38,20 @@ export const RadioStrip: React.FC = () => {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           {/* Left: Radio Station branding & info */}
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 shadow-lg">
-              <Radio className="w-7 h-7 text-blue-300 animate-pulse" />
+            <div className="shrink-0 bg-white rounded-xl p-3 shadow-lg">
+              <img 
+                src="/kenlive_radio_logo.jpg" 
+                alt="KenLive Radio"
+                className="h-16 w-auto object-contain"
+                onError={(e) => {
+                  // Fallback to icon if logo not found
+                  (e.target as HTMLImageElement).style.display = 'none';
+                  const fallback = document.createElement('div');
+                  fallback.className = 'w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg';
+                  fallback.innerHTML = '<svg class="w-7 h-7 text-blue-300 animate-pulse" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>';
+                  (e.target as HTMLImageElement).parentElement?.appendChild(fallback);
+                }}
+              />
             </div>
 
             <div>
