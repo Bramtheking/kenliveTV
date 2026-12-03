@@ -29,6 +29,7 @@ import {
 import { getDb } from '../../lib/firebase';
 import { adminSignOut, onAdminAuthChange } from '../../lib/adminAuth';
 import type { User } from 'firebase/auth';
+import RichTextEditor from '../../components/RichTextEditor';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -136,8 +137,8 @@ export const AdminDashboard: React.FC = () => {
       <div className="border-b border-[#242430] bg-[#0E0E12] px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto">
         {(
           [
-            { id: 'adverts',         label: 'Adverts',          Icon: Megaphone },
-            { id: 'manage-articles', label: 'All Articles',     Icon: Newspaper },
+            { id: 'adverts',         label: 'Adverts',         Icon: Megaphone },
+            { id: 'manage-articles', label: 'Swahili Articles', Icon: Newspaper },
             { id: 'kikuyu',          label: 'New Gĩkũyũ',      Icon: FilePlus  },
             { id: 'manage-kikuyu',   label: 'Gĩkũyũ Articles', Icon: List      },
           ] as { id: DashTab; label: string; Icon: React.FC<{ className?: string }> }[]
@@ -505,13 +506,11 @@ const KikuyuTab: React.FC = () => {
             />
           </FormField>
 
-          <FormField label="Content (simple text for now)">
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={10}
-              className={inputCls}
-              placeholder="Article body in Gĩkũyũ..."
+          <FormField label="Content">
+            <RichTextEditor
+              content={content}
+              onChange={setContent}
+              placeholder="Write your Gĩkũyũ article here. Use the toolbar to format text, add images, links..."
             />
           </FormField>
 
@@ -569,17 +568,25 @@ const ManageArticlesTab: React.FC = () => {
     setLoading(true);
     const db = getDb();
     if (!db) { setLoading(false); return; }
+    
+    // Query all articles and filter client-side for Kiswahili or legacy (no language field)
     const snap = await getDocs(
       query(
         collection(db, 'articles'),
-        where('language', '==', 'kiswahili'),
         orderBy('createdAt', 'desc')
       )
     );
+    
     const list: ArticleDoc[] = [];
     snap.forEach((d) => {
-      list.push({ id: d.id, title: d.data().title || '', category: d.data().category || '' });
+      const data = d.data();
+      const lang = data.language || '';
+      // Include if language is 'kiswahili' OR if language field doesn't exist (legacy)
+      if (lang === 'kiswahili' || lang === '') {
+        list.push({ id: d.id, title: data.title || '', category: data.category || '' });
+      }
     });
+    
     setArticles(list);
     setLoading(false);
   };
@@ -591,7 +598,7 @@ const ManageArticlesTab: React.FC = () => {
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-heading font-extrabold text-lg uppercase tracking-tight flex items-center gap-2">
           <Newspaper className="w-5 h-5 text-[#C30D12]" />
-          Kiswahili Articles
+          Swahili Articles
         </h2>
         <span className="px-3 py-1 rounded-full bg-[#0B5CAB]/20 border border-[#0B5CAB]/40 text-[#0B5CAB] text-xs font-bold uppercase tracking-wider">
           Read Only — from Radio Site
@@ -605,7 +612,7 @@ const ManageArticlesTab: React.FC = () => {
           <Loader2 className="w-4 h-4 animate-spin" /> Loading…
         </div>
       ) : articles.length === 0 ? (
-        <p className="text-gray-500 text-sm">No Kiswahili articles yet.</p>
+        <p className="text-gray-500 text-sm">No Swahili articles yet.</p>
       ) : (
         <div className="space-y-2">
           {articles.map((a) => (
