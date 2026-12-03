@@ -138,3 +138,60 @@ export async function loadArticles(categorySlug?: string): Promise<{
   }
   return { articles: FALLBACK_ARTICLES, source: 'fallback' };
 }
+
+/**
+ * Load Kikuyu articles specifically (language === 'kikuyu')
+ */
+export async function loadKikuyuArticles(): Promise<NewsArticle[]> {
+  const db = getDb();
+  if (!db) return [];
+
+  try {
+    const colRef = collection(db, 'articles');
+    const q = query(
+      colRef,
+      where('language', '==', 'kikuyu'),
+      orderBy('createdAt', 'desc'),
+      limit(24)
+    );
+
+    const snap = await getDocs(q);
+    if (snap.empty) return [];
+
+    const articles: NewsArticle[] = [];
+
+    snap.forEach((doc) => {
+      const d = doc.data();
+      const createdAt: Date =
+        d.createdAt instanceof Timestamp
+          ? d.createdAt.toDate()
+          : new Date(d.createdAt);
+
+      const rawExcerpt = stripHtml(d.excerpt || d.content || '');
+      const excerpt =
+        rawExcerpt.slice(0, 160) + (rawExcerpt.length > 160 ? '...' : '');
+
+      articles.push({
+        id: doc.id as unknown as number,
+        title: d.title || 'KenLive Article',
+        excerpt,
+        url: `${window.location.origin}/article/${doc.id}`,
+        featuredImageUrl:
+          d.imageUrl || d.featuredImageUrl ||
+          'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=800&q=80',
+        categoryName: d.category
+          ? d.category.charAt(0).toUpperCase() +
+            d.category.slice(1).toLowerCase()
+          : 'KenLive News',
+        publishedAt: createdAt.toISOString(),
+        timeAgo: calculateTimeAgo(createdAt),
+        authorName: d.author || 'KenLive Desk',
+      });
+    });
+
+    return articles;
+  } catch (err) {
+    console.warn('Kikuyu articles fetch failed:', err);
+    return [];
+  }
+}

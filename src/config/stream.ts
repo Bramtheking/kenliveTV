@@ -34,7 +34,7 @@ export const STREAM_CONFIG: StreamConfig = {
 
   YOUTUBE_FALLBACK_ID: "dQw4w9WgXcQ",
 
-  RADIO_STREAM_URL: "https://stream.zeno.fm/f3wvbbqmdg8uv",
+  RADIO_STREAM_URL: "https://radio.amiasradio.co.ke/listen/kenlive/radio.mp3",
 
   CHANNEL_NAME: "KenLive TV",
   DEFAULT_STREAM_TITLE: "KenLive TV Live Stream - Tazama Moja kwa Moja",
